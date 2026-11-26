@@ -1,9 +1,12 @@
 """MCP stdio proxy between the client (Claude Code) and `solidcraft-cli mcp --headless`.
 
-    proxy.py --arm plain|codemode --appdata DIR --log FILE.jsonl --final FILE.json
-             [--setup FILE.js] [--instructions FILE.txt] [--zip PLUGIN.zip] [--cli PATH]
-    proxy.py --arm plain|codemode --app --log FILE.jsonl --final FILE.json
-             [--instructions FILE.txt] [--shot FILE.png] [--shot-view VIEW] [--cli PATH]
+    proxy.py --arm plain|codemode|hybrid --appdata DIR --log FILE.jsonl --final FILE.json
+             [--setup FILE.js] [--instructions FILE.txt | --append-instructions FILE.txt] [--zip PLUGIN.zip] [--cli PATH]
+    proxy.py --arm plain|codemode|hybrid --app --log FILE.jsonl --final FILE.json
+             [--instructions FILE.txt | --append-instructions FILE.txt] [--shot FILE.png] [--shot-view VIEW] [--cli PATH]
+
+Arms: plain shows SolidCraft's tools without codemode.*; codemode shows only codemode.*; hybrid shows
+all of them (as a user who installed the plugin gets them).
 
 - Default (headless): starts `solidcraft-cli mcp --headless` on an isolated LOCALAPPDATA (--appdata).
 - --app: starts `solidcraft-cli mcp` WITHOUT --headless and without an isolated LOCALAPPDATA, so it
@@ -26,7 +29,7 @@ CODEMODE_TOOLS = ["codemode.run", "codemode.new", "codemode.design"]
 DEFAULT_CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--arm", choices=["plain", "codemode"], required=True)
+ap.add_argument("--arm", choices=["plain", "codemode", "hybrid"], required=True)
 ap.add_argument("--appdata", help="isolated LOCALAPPDATA of the headless session (required without --app)")
 ap.add_argument("--app", action="store_true", help="bridge to the running SolidCraft app instead of a headless session")
 ap.add_argument("--shot", help="save a screenshot of the design to this PNG when the client closes stdin")
@@ -35,7 +38,8 @@ ap.add_argument("--shot-view", help="view of that screenshot (iso, top, ...); br
 ap.add_argument("--log", required=True)
 ap.add_argument("--final", required=True)
 ap.add_argument("--setup")
-ap.add_argument("--instructions")
+ap.add_argument("--instructions", help="replace the server's instructions with this file")
+ap.add_argument("--append-instructions", help="add this file after the server's own instructions")
 ap.add_argument("--zip", help="plugin package to install again, with its grants, in this session")
 ap.add_argument("--cli", default=os.environ.get("SOLIDCRAFT_CLI") or os.environ.get("SC_CLI")
                 or (DEFAULT_CLI if os.path.exists(DEFAULT_CLI) else "solidcraft-cli"))
@@ -193,6 +197,9 @@ to_server({"jsonrpc": "2.0", "method": "notifications/initialized"})
 if a.instructions:
     with open(a.instructions, encoding="utf-8") as f:
         init["instructions"] = f.read().strip()
+if a.append_instructions:
+    with open(a.append_instructions, encoding="utf-8") as f:
+        init["instructions"] = (init.get("instructions", "").rstrip() + "\n\n" + f.read().strip()).strip()
 if a.zip:
     t = time.perf_counter()
     r = own("tools/call", {"name": "execute", "arguments": {"command": "plugin.install", "params": {
@@ -205,12 +212,12 @@ if a.zip:
         sys.exit(2)
 tools = own("tools/list")["result"]["tools"]
 names = [t["name"] for t in tools]
-if a.arm == "codemode":
-    allowed = set(CODEMODE_TOOLS)
-    missing = allowed - set(names)
+if a.arm in ("codemode", "hybrid"):
+    missing = set(CODEMODE_TOOLS) - set(names)
     if missing:
         log("fatal", error=f"plugin tools missing: {sorted(missing)}; is the plugin installed in {a.appdata}?")
         sys.exit(2)
+    allowed = set(CODEMODE_TOOLS) if a.arm == "codemode" else set(names)
 else:
     allowed = {n for n in names if not n.startswith("codemode")}
 shown = [t for t in tools if t["name"] in allowed]

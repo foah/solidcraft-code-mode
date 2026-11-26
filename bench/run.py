@@ -29,6 +29,10 @@ ARMS = {
     # The same plugin with the older prose description of `code` (tools/build_prose.sh). Until
     # 2026-11-26 "script" (now "codemode") was this prose one; results-dts/ calls the declarations "script-dts".
     "codemode-prose": {"proxy": "codemode", "zip": "codemode-prose.zip", "instructions": "codemode_instructions.txt"},
+    # Every tool (SolidCraft's and codemode.*), SolidCraft's own instructions followed by a short paragraph on Code Mode.
+    "hybrid": {"proxy": "hybrid", "zip": "codemode.zip", "instructions": None, "append": "hybrid_instructions.txt"},
+    # The same tools with SolidCraft's instructions alone: what a user gets who installs the plugin and says nothing.
+    "hybrid-bare": {"proxy": "hybrid", "zip": "codemode.zip", "instructions": None},
 }
 PROMPT_NEW = ("Build this part in SolidCraft, in the design that is open (it is new and empty).\n\n{spec}\n\n"
               "When the part is done, answer with one short line.")
@@ -169,6 +173,8 @@ def main():
                 proxy += ["--setup", os.path.join(B, "setup_rack.js")]
             if cfg["instructions"]:
                 proxy += ["--instructions", os.path.join(B, cfg["instructions"])]
+            if cfg.get("append"):
+                proxy += ["--append-instructions", os.path.join(B, cfg["append"])]
             json.dump({"mcpServers": {"sc": {"command": proxy[0], "args": proxy[1:]}}},
                       open(os.path.join(d, "mcp.json"), "w", encoding="utf-8"), indent=1)
             prompt = (PROMPT_EDIT if task.get("edit") else PROMPT_NEW).format(spec=task["spec"])

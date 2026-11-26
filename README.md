@@ -8,7 +8,7 @@ The JavaScript engine is [Boa](https://github.com/boa-dev/boa), compiled into a 
 runs in SolidCraft's plugin sandbox, so nothing is added to the app itself.
 
 Status: first release, 0.1.0 (see [CHANGELOG.md](CHANGELOG.md)). It requires SolidCraft 0.50.0 or later, and
-is tested with SolidCraft 0.50.0 on Windows 11.
+is tested with SolidCraft 0.50.0 on Windows 11, and by the CI on Linux.
 
 ## Why
 
@@ -22,6 +22,33 @@ This plugin keeps the idea and moves the interpreter out of the app: it is a sep
 you install only if you want it.
 
 ## Measured
+
+### A part from a photo
+
+Claude Sonnet 5.5 in Claude Code gets a photo of a 4WD robot chassis (two red plates, standoffs, four motors
+and wheels, no dimensions) and builds it in SolidCraft 0.50.0, 10 runs per arm:
+
+| Per run | Classic tools | Code Mode only | Both, with a hint | Both, no hint (3 runs) |
+| --- | ---: | ---: | ---: | ---: |
+| Cost | $0.59 | $0.26 (-55 %) | $0.34 (-42 %) | $0.43 (-27 %) |
+| Turns | 17.8 | 3.3 | 8.5 | 12.7 |
+| Tool calls | 16.8 | 2.3 | 7.5 | 11.7 |
+| Failed calls | 1.1 | 0.3 | 0.2 | 1.0 |
+| Input tokens (cache included) | 662k | 69k | 304k | 451k |
+| Output tokens | 26k | 17k | 18k | 21k |
+| Duration | 260 s | 174 s | 207 s | 218 s |
+
+"Both" shows the agent SolidCraft's classic tools and Code Mode's, as a user who installs the plugin has
+them; "with a hint" adds the paragraph of [Tell your agent to use it](#tell-your-agent-to-use-it). In both,
+the agent built the part with `codemode.run` and used the classic tools to look (screenshots) and to check
+(`inspect.interference`). Without the hint it searched the command list more and cost more.
+
+All 33 parts (40 to 60 bodies) look alike and close to the photo: plates with their holes and slots,
+standoffs, motors, wheels, colours. This was judged by eye on renders from the same view, not scored.
+Costs are what Claude Code reports. The tool is [bench/try_image.py](bench/try_image.py) (see
+[bench/README.md](bench/README.md)); the photo and the run folders are not in the repository.
+
+### The scx tasks
 
 On the 23 tasks of the scx benchmark, with Claude Haiku 5.5 in Claude Code (3 runs per task, 69 runs
 per arm, SolidCraft 0.49.1), against SolidCraft's 27 classic MCP tools:
@@ -133,6 +160,23 @@ another folder. The test tools here use `appdata/`.
 `solidcraft-cli mcp --headless`. Replace `C:\path\to\your\models` with the folder the model may
 read and write, install the plugin in each session (see above), and pass the file with `--mcp-config`.
 
+## Tell your agent to use it
+
+Installing the plugin adds three tools; it does not change SolidCraft's own MCP instructions, which
+still describe the classic tools. An agent that sees both may keep to the classic tools. Say it in your
+prompt, or once in your agent's instructions file (`CLAUDE.md`, `AGENTS.md`, a system prompt):
+
+```text
+To build or change a SolidCraft design, use the codemode.run tool: write one JavaScript script per
+step, with the vocabulary given in the description of its code field. Use SolidCraft's other tools
+only to look at the result (screenshot) or for a command that the script vocabulary does not cover.
+```
+
+The image benchmark's `hybrid` arm gives the agent every tool and a paragraph like this one
+([bench/hybrid_instructions.txt](bench/hybrid_instructions.txt)): the agent then built every part with
+`codemode.run` and used the classic tools only to look and to check. Without the paragraph (3 runs), the
+agent still found `codemode.run` and built with it, but searched the command list more: about 25 % dearer.
+
 ## Build
 
 You need:
@@ -179,6 +223,8 @@ python -I tools/probe.py --install CALLS.json  # real MCP calls through solidcra
 
 ## Credits
 
+- The idea of giving an agent one tool that runs code instead of many tools, and the name "Code Mode", come from
+  Cloudflare ("Code Mode: the better way to use MCP", 2025) and Anthropic ("Code execution with MCP", 2025).
 - The vocabulary and the reply format come from scx, by dudedagger42, in the SolidCraft repository
   (`docs/scx-hybrid`, MIT OR Apache-2.0).
 - The design of the script host (one native function, a JS shim, JSON in both directions) follows

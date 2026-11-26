@@ -1,8 +1,15 @@
-"""Try "reproduce this image of a part" by hand, with (codemode) and without (plain) the plugin.
+"""Try "reproduce this image of a part" by hand, with (codemode), without (plain) or beside (hybrid) the plugin.
 
-    try_image.py --arm plain|codemode --image PATH [--model claude-sonnet-5-5] [--budget 2.0]
-                 [--label NAME] [--headless] [--dry-run] [--check]
+    try_image.py --arm plain|codemode|hybrid --image PATH [--model claude-sonnet-5-5] [--budget 2.0]
+                 [--label NAME] [--headless] [--reps N] [--stop-at DOLLARS] [--dry-run] [--check]
     try_image.py --report
+
+Arms: plain = SolidCraft's tools only; codemode = codemode.* only, with bench/codemode_instructions.txt;
+hybrid = every tool, SolidCraft's own instructions followed by bench/hybrid_instructions.txt.
+hybrid-bare = every tool, SolidCraft's instructions alone (a user who installs the plugin and says nothing).
+--reps N runs the arm N times in a row; --stop-at stops before a run once the runs already in the
+label's folder (all arms) cost that much. In headless mode each arm has its own appdata folder, so one
+process per arm can run at the same time.
 
 THIS COSTS MONEY (except --dry-run, --check and --report). The cost of a run is what `claude -p`
 reports (total_cost_usd); --budget is passed to claude as --max-budget-usd.
@@ -40,6 +47,7 @@ MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".web
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # the API refuses a larger image
 PLAIN_NEEDED = {"batch", "execute", "measure", "inspect_design", "screenshot"}  # SolidCraft's classic tools
 CODEMODE_TOOLS = {"codemode.run", "codemode.new", "codemode.design"}
+IMAGE_ARMS = ("plain", "codemode", "hybrid", "hybrid-bare")
 DEFAULT_CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 CLI = (os.environ.get("SOLIDCRAFT_CLI") or os.environ.get("SC_CLI")
        or (DEFAULT_CLI if os.path.exists(DEFAULT_CLI) else "solidcraft-cli"))
@@ -134,7 +142,7 @@ def appdata_dir(arm):
     zip_path = os.path.join(ROOT, ARMS[arm]["zip"])
     if not os.path.exists(zip_path):
         sys.exit(f"{zip_path} is missing: run tools/build.sh first")
-    d = os.path.join(B, "appdata-image-" + os.path.splitext(ARMS[arm]["zip"])[0])
+    d = os.path.join(B, "appdata-image-" + arm)  # one per arm: arms may run at the same time
     if not os.path.exists(os.path.join(d, ".installed")):
         print(f"installing the plugin into {d} (headless session) ...", flush=True)
         r = subprocess.run([sys.executable, "-I", os.path.join(B, "install.py"), d, "--zip", zip_path],
@@ -155,6 +163,8 @@ def proxy_cmd(arm, headless, appdata, log, final, shot=None, shot_view=None):
         cmd += ["--app"]  # bridge to the running app: no reinstall, no setup script
     if cfg["instructions"]:
         cmd += ["--instructions", os.path.join(B, cfg["instructions"])]
+    if cfg.get("append"):
+        cmd += ["--append-instructions", os.path.join(B, cfg["append"])]
     if shot:
         cmd += ["--shot", shot]
         if shot_view:
@@ -213,6 +223,11 @@ def preflight(arm, headless, appdata, d, allow_nonempty):
             if set(names) - CODEMODE_TOOLS:
                 problems.append(f"tool hiding failed: the codemode arm sees {sorted(set(names) - CODEMODE_TOOLS)}")
             hidden = "measure"
+        elif ARMS[arm]["proxy"] == "hybrid":
+            missing = sorted((CODEMODE_TOOLS | PLAIN_NEEDED) - set(names))
+            if missing:
+                problems.append(f"tools missing from tools/list: {missing}")
+            hidden = None  # nothing is hidden
         else:
             missing = sorted(PLAIN_NEEDED - set(names))
             if missing:
@@ -220,10 +235,13 @@ def preflight(arm, headless, appdata, d, allow_nonempty):
             if any(n.startswith("codemode") for n in names):
                 problems.append("tool hiding failed: the plain arm sees codemode.* tools")
             hidden = "codemode.design"
-        r = c.rpc("tools/call", {"name": hidden, "arguments": {}}, timeout=30)["result"]
-        if not (r.get("isError") and "unknown tool" in reply_text(r)):
-            problems.append(f"the proxy did not refuse the other arm's tool {hidden}: {reply_text(r)[:200]}")
-        info["hidden_call_refused"] = bool(r.get("isError"))
+        if hidden:
+            r = c.rpc("tools/call", {"name": hidden, "arguments": {}}, timeout=30)["result"]
+            if not (r.get("isError") and "unknown tool" in reply_text(r)):
+                problems.append(f"the proxy did not refuse the other arm's tool {hidden}: {reply_text(r)[:200]}")
+            info["hidden_call_refused"] = bool(r.get("isError"))
+        else:
+            info["hidden_call_refused"] = "n/a (hybrid hides nothing)"
     except Exception as e:
         problems.append(f"connection test failed: {type(e).__name__}: {e}")
     finally:
@@ -478,7 +496,7 @@ def do_run(a):
 def do_check(a):
     d = tempfile.mkdtemp(prefix="try-image-check-")
     bad = 0
-    for arm in ([a.arm] if a.arm else ["plain", "codemode"]):
+    for arm in ([a.arm] if a.arm else list(IMAGE_ARMS)):
         appdata = appdata_dir(arm) if a.headless else os.path.join(B, "appdata-image-codemode")
         problems, info = preflight(arm, a.headless, appdata, d, a.allow_nonempty)
         dsg = info.get("design_before")
@@ -517,7 +535,7 @@ def do_report():
         return sum(s.get(k) or 0 for k in ("input_tokens", "cache_read_tokens", "cache_write_tokens"))
 
     for label, runs in rows.items():
-        runs.sort(key=lambda s: (s["arm"] != "plain", s["run"]))
+        runs.sort(key=lambda s: (IMAGE_ARMS.index(s["arm"]) if s["arm"] in IMAGE_ARMS else 9, s["run"]))
         print(f"\n### {label}\n")
         print("| arm | run | model | cost | turns | calls | tokens in | tokens out | duration | bodies | volume mm3 | note |")
         print("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
@@ -530,34 +548,48 @@ def do_report():
                   f"{k(tok_in(s))} | {k(s.get('output_tokens') or 0)} | {dur} | {ds.get('bodies')} | "
                   f"{ds.get('volume_mm3')} | {note} |")
         avg = {}
-        for arm in ("plain", "codemode"):
+        for arm in IMAGE_ARMS:
             vs = [s for s in runs if s["arm"] == arm and s.get("cost_usd") is not None]
             if vs:
                 n = len(vs)
-                avg[arm] = dict(n=n, cost=sum(s["cost_usd"] for s in vs) / n, turns=sum(s.get("turns") or 0 for s in vs) / n,
-                                calls=sum(s["tool_calls"] for s in vs) / n, tin=sum(tok_in(s) for s in vs) / n,
+                costs = sorted(s["cost_usd"] for s in vs)
+                avg[arm] = dict(n=n, cost=sum(costs) / n, cmin=costs[0], cmax=costs[-1],
+                                turns=sum(s.get("turns") or 0 for s in vs) / n,
+                                calls=sum(s["tool_calls"] for s in vs) / n,
+                                errs=sum(s.get("call_errors") or 0 for s in vs) / n, tin=sum(tok_in(s) for s in vs) / n,
                                 tout=sum(s.get("output_tokens") or 0 for s in vs) / n,
-                                dur=sum(s.get("duration_ms") or 0 for s in vs) / n / 1000)
+                                dur=sum(s.get("duration_ms") or 0 for s in vs) / n / 1000,
+                                code=sum(sum(v for t, v in (s.get("tools_used") or {}).items() if t.startswith("codemode"))
+                                         for s in vs) / n)
         if avg:
+            others = [x for x in avg if x != "plain"] if "plain" in avg else []
             print("\nAverage per run (runs with a cost):\n")
-            print("| | " + " | ".join(f"{k} (n={v['n']})" for k, v in avg.items()) + (" | change |" if len(avg) == 2 else " |"))
-            print("|---|" + "---:|" * (len(avg) + (len(avg) == 2)))
-            items = [("Cost", lambda v: f"${v['cost']:.3f}", "cost"), ("Turns", lambda v: f"{v['turns']:.1f}", "turns"),
-                     ("Tool calls", lambda v: f"{v['calls']:.1f}", "calls"), ("Tokens in", lambda v: k(v["tin"]), "tin"),
+            print("| | " + " | ".join(f"{x} (n={v['n']})" for x, v in avg.items()) +
+                  "".join(f" | {x} vs plain" for x in others) + " |")
+            print("|---|" + "---:|" * (len(avg) + len(others)))
+            items = [("Cost", lambda v: f"${v['cost']:.3f}", "cost"),
+                     ("Cost min .. max", lambda v: f"${v['cmin']:.3f} .. ${v['cmax']:.3f}", None),
+                     ("Turns", lambda v: f"{v['turns']:.1f}", "turns"),
+                     ("Tool calls", lambda v: f"{v['calls']:.1f}", "calls"),
+                     ("  of which codemode.*", lambda v: f"{v['code']:.1f}", None),
+                     ("Failed calls", lambda v: f"{v['errs']:.1f}", None),
+                     ("Tokens in", lambda v: k(v["tin"]), "tin"),
                      ("Tokens out", lambda v: k(v["tout"]), "tout"), ("Duration", lambda v: f"{v['dur']:.0f} s", "dur")]
             for name, f, key in items:
                 line = f"| {name} | " + " | ".join(f(v) for v in avg.values())
-                line += (" | " + pct(avg["codemode"][key], avg["plain"][key]) + " |") if len(avg) == 2 else " |"
+                line += "".join(" | " + (pct(avg[x][key], avg["plain"][key]) if key else "") for x in others) + " |"
                 print(line)
-            if len(avg) == 2:
-                print('\n"change" is codemode against plain.')
     print("\nCost is what claude reports (total_cost_usd). Tokens in = input + cache read + cache write. "
-          "The two arms are not scored against a reference: look at final.png in each run folder.")
+          "The arms are not scored against a reference: look at final.png in each run folder.")
 
 
 def main():
+    # The model's text may hold characters (such as the diameter sign) that a Windows console code page cannot show.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--arm", choices=["plain", "codemode"])
+    ap.add_argument("--arm", choices=list(IMAGE_ARMS))
+    ap.add_argument("--reps", type=int, default=1, help="runs of the arm, one after the other")
+    ap.add_argument("--stop-at", type=float, help="dollars: start no run once the label's runs (all arms) cost that much")
     ap.add_argument("--image")
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--budget", type=float, default=2.0, help="dollars for this run (claude --max-budget-usd)")
@@ -579,7 +611,28 @@ def main():
         return do_check(a)
     if not a.arm or not a.image:
         ap.error("--arm and --image are required (or --report, or --check)")
-    do_run(a)
+    for i in range(1 if a.dry_run else a.reps):
+        if a.stop_at is not None:
+            spent = label_cost(a)
+            if spent >= a.stop_at:
+                print(f"stopping before run {i + 1} of {a.reps}: the label's runs cost ${spent:.2f} (--stop-at ${a.stop_at:.2f})")
+                return
+        if a.reps > 1:
+            print(f"\n=== {a.arm}: run {i + 1} of {a.reps} ===", flush=True)
+        do_run(a)
+
+
+def label_cost(a):
+    """What the finished runs under this image's label cost so far, all arms together."""
+    label = re.sub(r"[^A-Za-z0-9._-]+", "_", a.label or os.path.splitext(os.path.basename(a.image))[0])
+    base, total = os.path.join(RESULTS, label), 0.0
+    if os.path.isdir(base):
+        for r in os.listdir(base):
+            try:
+                total += json.load(open(os.path.join(base, r, "summary.json"), encoding="utf-8")).get("cost_usd") or 0
+            except (OSError, ValueError):
+                pass
+    return total
 
 
 if __name__ == "__main__":

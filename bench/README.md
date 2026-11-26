@@ -89,7 +89,15 @@ Options: `--model` (claude-sonnet-5-5 by default), `--budget`, `--label` (the fo
 `--headless` (an isolated headless session as the bench uses it, plugin reinstalled, instead of the app),
 `--extra "--effort medium"` (more claude flags), `--shot-view iso` (the final screenshot from a named view; bridged this
 moves the app's viewport), `--allow-nonempty`. The prompt is [image_prompt.txt](image_prompt.txt): edit it freely, it is
-the same for both arms.
+the same for every arm.
+
+A third arm, `hybrid`, shows every tool (SolidCraft's and `codemode.*`, as a user who installed the plugin has them),
+with SolidCraft's own server instructions followed by [hybrid_instructions.txt](hybrid_instructions.txt). A fourth arm, `hybrid-bare`, shows the same tools with SolidCraft's instructions alone.
+For a series, `--reps N` runs an arm N times in a row and `--stop-at DOLLARS` starts no run once the label's finished runs
+(all arms) cost that much. In `--headless` mode each arm has its own appdata folder (`appdata-image-<arm>`), so one
+process per arm can run at the same time, for example:
+`python -I bench/try_image.py --headless --arm hybrid --image part.png --label part-10 --reps 10 --stop-at 18.5`.
+A run killed before claude's result counts 0 dollars there (its cost is unknown).
 
 How it differs from the bench:
 
