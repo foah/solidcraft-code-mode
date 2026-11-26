@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(40, 10, 20, {name: 'W'}); sketch('XZ').slot([20, 10], 20, 6).extrude(10, {op: 'cut'})"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 6877.257
+   }
+  }
+ }
+}

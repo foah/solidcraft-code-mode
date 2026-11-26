@@ -1,0 +1,16 @@
+/target/
+/tools-target/
+/codemode-src/target/
+/appdata/
+/old/
+/tools/bin/
+/test-out*/
+*.wasm
+*.zip
+/tools/.crates*
+/bench/appdata*/
+/bench/refcheck-*/
+/bench/results*/
+/bench/__pycache__/
+/codemode-prose/
+/CLAUDE.local.md

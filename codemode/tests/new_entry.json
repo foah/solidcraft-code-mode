@@ -1,0 +1,16 @@
+{
+ "entry": "new",
+ "params": {
+  "name": "Bracket"
+ },
+ "expect": {
+  "reply": {
+   "result": [
+    "new empty design 'Bracket'; every run from now on builds in it"
+   ]
+  },
+  "model": {
+   "body_count": 0
+  }
+ }
+}

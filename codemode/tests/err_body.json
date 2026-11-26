@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(10, 10, 10, {name: 'Block'});\nfillet(edges(Block), 1)"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "quote it: 'Block'"
+ }
+}

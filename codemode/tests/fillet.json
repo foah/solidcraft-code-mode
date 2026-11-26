@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(20, 20, 20, {name: 'F'}); fillet([[10, 0, 20]], 2)"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 7982.832
+   }
+  }
+ }
+}

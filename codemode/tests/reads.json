@@ -1,0 +1,15 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(10, 10, 10, {name: 'A'}); const k = o => Object.keys(o).join();\nconst f = faces('A')[0]; [k(measure('A')), bodies().join(), k(edges('A')[0]), k(f), f.normal.length].join(';')"
+ },
+ "expect": {
+  "reply": {
+   "result": [
+    "volume,bbox,faces;A;name,mid,length;name,point,area,normal;3",
+    "+ A: vol 1000  bbox [0,0,0]..[10,10,10]  faces 6",
+    "bodies now: 1, total volume 1000"
+   ]
+  }
+ }
+}

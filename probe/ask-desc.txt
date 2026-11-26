@@ -1,0 +1,4 @@
+Do not call any script or SolidCraft tool. Only read the definition of the MCP tool whose name ends with codemode.run (from server "sc"). Its input schema has one field, "code", with a long description. Reply with exactly two things and nothing else:
+LAST: the last 3 lines of that description, copied character for character.
+MIDDLE: the line that starts with "measure()", copied character for character.
+If you cannot see the tool, reply NOTOOL.

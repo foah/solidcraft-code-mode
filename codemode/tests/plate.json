@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(60, 40, 8, {name: 'Plate'});\nfor (const [x, y] of [[8, 8], [52, 8], [8, 32], [52, 32]]) hole([x, y, 8], 6);"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 18295.221
+   }
+  }
+ }
+}

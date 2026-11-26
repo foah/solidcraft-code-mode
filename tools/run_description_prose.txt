@@ -1,0 +1,37 @@
+JavaScript build script, run in the open design. Units mm, Z up. Do the whole part in one script when you can. The reply ends with what changed: + new body, ~ changed body (volume before -> after, bbox), - removed; check it instead of measuring again. Any error (bad call, failed command) undoes the WHOLE script and names the line: fix it and send all of it again. The last expression's value is printed; so is print(...).
+To start over in an empty design, call the tool codemode.new first.
+op:'new' (default) makes a separate body; 'join'|'cut'|'intersect' act on the last body made or changed ({into:'Body'} picks another). Name bodies ({name:'Plate'}); names, not variables, carry over between runs. Use loops for repeats.
+
+box(x, y, z, {at: min corner | center: [x,y,z], op, name, into})
+cylinder(h, {d | r, at: base centre, axis: 'Z'|'X'|'Y'|[x,y,z], op, name})   cone(h, d1, d2=0, {at, axis, op})   sphere({d | r, at, op})
+hole([x,y,z] ON a face, d, {depth (default through), direction (default into the face)})
+s = sketch('XY'|'XZ'|'YZ', {offset})   // u,v = (x,y)|(x,z)|(y,z); offset along Z|Y|X
+  s.rect([u0,v0], [u1,v1])  s.rect_center([u,v], w, h)  s.circle([u,v], {d})  s.slot([u,v], length, width, angleDeg)  s.polygon([u,v], sides, rVertex)  s.poly([[u,v], ...])   // each returns s
+  s.extrude(dist, {op, symmetric, name})   // +dist along +Z|+Y|+X; a circle inside a rect makes a hole
+  s.revolve('X'|'Y'|'Z', {angle: 360, op, name})   // about a world axis
+loft([s1, s2, ...], {op, name})
+fillet([points on edges], r)   chamfer([points on edges], d)   // edges(body)[i].mid is on the edge
+hollow(t, {open: 'top'|'bottom'|'front'|'back'|'left'|'right'|null, body})   shell([point on each open face], t, {body})
+combine(target, [tools], {op: 'cut'|'join'|'intersect', keep})   move(bodies, {by: [dx,dy,dz], rotate: ['Z', deg], copy})   remove(bodies)   rename(body, newName)
+color(bodies, 'red'|'yellow'|'black'|'silver'|'brass'|... | '#rrggbb')   // also {color} on box, cylinder, cone, sphere, extrude, revolve, loft
+part('Name', () => { ... })   // features inside go in that part
+Reads (world coordinates, mm, 4 decimals):
+measure() -> {bodyName: {volume (mm3, null if not a solid), bbox: [[xmin,ymin,zmin], [xmax,ymax,zmax]], faces (a count)}}   measure(body) -> that one {volume, bbox, faces}
+bodies() -> [name]
+edges(body) -> [{name: 'faceA|faceB', mid: [x,y,z] on the edge (pass to fillet/chamfer), length}]
+faces(body) -> [{name, point: [x,y,z] on the face, not its centre (pass to shell), area (mm2), normal (outward; flat faces only), cylinder: {origin (any point on the axis), axis, r} (cylindrical faces only)}]
+Volumes are exact; lengths and areas that involve curves are approximate (within 1%).
+cmd('command.id', {params}) runs any other SolidCraft command; help('command.id') prints its parameters. Math.PI, Math.sin... as usual.
+
+Examples:
+// plate with 4 holes
+box(60, 40, 8, {name: 'Plate'});
+for (const [x, y] of [[8, 8], [52, 8], [8, 32], [52, 32]]) hole([x, y, 8], 6);
+// case: round the 4 vertical edges (their mid is at half height), open the top, cut a slot in the front wall
+box(60, 40, 20, {name: 'Case'});
+fillet(edges('Case').filter(e => e.mid[2] === 10), 4);
+hollow(2, {open: 'top'});
+sketch('XZ').slot([30, 10], 20, 6).extrude(2, {op: 'cut'});
+// ring: cut a bore, then read the radius of each cylindrical face
+cylinder(8, {d: 40, name: 'Ring'}); cylinder(8, {d: 20, op: 'cut'});
+faces('Ring').filter(f => f.cylinder).map(f => f.cylinder.r)

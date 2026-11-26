@@ -1,0 +1,13 @@
+[
+ ["codemode.run", {"code": "box(60, 40, 8, {name: 'Plate'})"}],
+ ["codemode.new", {"name": "Bracket"}],
+ ["codemode.design", {}],
+ ["execute", {"command": "document.inspect", "params": {}}],
+ ["codemode.run", {"code": "box(10, 10, 10, {name: 'Small'})"}],
+ ["codemode.design", {}],
+ ["execute", {"command": "edit.undo", "params": {}}],
+ ["execute", {"command": "edit.undo", "params": {}}],
+ ["codemode.design", {}],
+ ["codemode.new", {}],
+ ["codemode.design", {}]
+]

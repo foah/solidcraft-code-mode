@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(20, 20, 20, {name: 'T'}); sphere({d: 10, at: [10, 10, 20], name: 'S'}); combine('T', ['S'], {op: 'cut'})"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 7738.201
+   }
+  }
+ }
+}

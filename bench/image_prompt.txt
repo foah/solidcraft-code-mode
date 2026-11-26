@@ -1,0 +1,1 @@
+Build the part shown in the image as a 3D model in SolidCraft. The open design is new and empty. Units are millimetres. Use the dimensions written on the image; estimate the others from the proportions. Model every visible feature (holes, slots, fillets, chamfers, bosses). When you are done, reply with a short list of the bodies you made and their main dimensions.

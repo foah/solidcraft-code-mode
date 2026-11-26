@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "sketch('XZ').rect([5, 0], [10, 20]).revolve('Z', {name: 'Ring'})"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 4712.389
+   }
+  }
+ }
+}

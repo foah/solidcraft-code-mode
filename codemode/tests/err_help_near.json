@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "help('sketch.arc')"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "close ones: sketch.arc"
+ }
+}

@@ -1,0 +1,50 @@
+name: Release
+
+# A tag vX.Y.Z builds the package, runs the same checks as CI, and creates a DRAFT release with codemode.zip
+# and THIRD-PARTY-LICENSES.txt. The owner reads it on GitHub and publishes it by hand.
+# The release asset must be named codemode.zip: SolidCraft's update check looks for `<plugin id>.zip`.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # create the draft release; the token is given to the last step only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-check
+
+      - name: The tag is v + the manifest version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -I -c "import json; print(json.load(open('codemode/plugin.json', encoding='utf-8'))['version'])")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the manifest version v$version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: python3 -I tools/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      - name: Create the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --draft --verify-tag --title "Code Mode $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" codemode.zip THIRD-PARTY-LICENSES.txt

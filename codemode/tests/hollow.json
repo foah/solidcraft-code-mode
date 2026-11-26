@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(40, 30, 20, {name: 'Case'}); hollow(2, {open: 'top'})"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 7152
+   }
+  }
+ }
+}

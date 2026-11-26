@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "const a = sketch('XY').rect_center([0, 0], 20, 20); const b = sketch('XY', {offset: 10}).rect_center([0, 0], 10, 10); loft([a, b], {name: 'L'})"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 2333.333
+   }
+  }
+ }
+}

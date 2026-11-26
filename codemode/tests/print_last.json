@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "1 + 1"
+ },
+ "expect": {
+  "reply": {
+   "result": [
+    "2",
+    "no geometry changed; bodies: 0, total volume 0"
+   ]
+  }
+ }
+}

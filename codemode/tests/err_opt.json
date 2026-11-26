@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(10, 10, 10, {nme: 'x'})"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "unknown option"
+ }
+}

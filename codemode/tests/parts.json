@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "part('Base', () => box(50, 50, 5, {name: 'Base'}));\nfor (let i = 0; i < 3; i++) part('Post' + i, () => cylinder(10, {d: 4, at: [10 + 15 * i, 25, 5], name: 'Post' + i}))"
+ },
+ "expect": {
+  "model": {
+   "body_count": 4,
+   "total": {
+    "volume_mm3": 12876.991
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+solid.box solid.cylinder solid.cone solid.sphere solid.hole solid.fillet solid.chamfer solid.shell solid.combine solid.move solid.loft solid.remove solid.extrude solid.revolve body.rename appearance.assign
+sketch.create sketch.finish sketch.rectangle.two_point sketch.rectangle.center sketch.circle.center sketch.slot.center_to_center sketch.polygon.inscribed sketch.line
+component.create component.activate component.list inspect.measure model.edges model.faces
+solid.sweep solid.torus solid.pattern.rectangular solid.pattern.circular solid.pattern.path solid.mirror solid.pipe solid.bounding_solid solid.scale solid.offset_face solid.thread solid.draft solid.split_face solid.split_body solid.press_pull solid.boundary_fill solid.coil solid.rib solid.web solid.emboss solid.replace_face solid.align solid.cell_grid
+sketch.edit sketch.cancel sketch.rectangle.rounded sketch.rectangle.three_point sketch.circle.two_point sketch.circle.three_point sketch.arc.three_point sketch.arc.center_point sketch.arc.tangent sketch.polygon.circumscribed sketch.slot.overall sketch.point sketch.dimension sketch.ellipse sketch.spline.fit_point sketch.fillet sketch.offset sketch.trim sketch.mirror sketch.pattern.circular sketch.pattern.rectangular sketch.project sketch.solve sketch.text sketch.constraint.coincident sketch.constraint.horizontal_vertical sketch.construction sketch.delete sketch.inspect sketch.spline3d sketch.draw.dimensioned
+construct.plane construct.plane.offset construct.plane.at_angle construct.axis construct.point construct.axis.two_points
+component.from_bodies component.rename component.delete component.move_bodies component.copy_bodies occurrence.copy occurrence.move
+inspect.interference inspect.clearance inspect.center_of_mass inspect.classify_points document.inspect model.threads model.body_features
+parameters.add parameters.change parameters.list timeline.inspect timeline.edit timeline.delete timeline.suppress timeline.rollback timeline.roll_to
+face.delete surface.thicken surface.loft surface.extrude mesh.convert sheet.flange sheet.convert plastic.boss plastic.lip frame.member joint.create view.pick engine.describe engine.commands
+file.new

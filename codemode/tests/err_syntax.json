@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "var a = 1;\nvar c = ;"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "at line 2"
+ }
+}

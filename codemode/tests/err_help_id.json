@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "help('no.such')"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "not a command a script can run"
+ }
+}

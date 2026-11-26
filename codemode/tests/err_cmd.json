@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(10, 10, 10); hole([50, 50, 50], 3)"
+ },
+ "expect": {
+  "error": "command_failed",
+  "message": "solid.hole"
+ }
+}

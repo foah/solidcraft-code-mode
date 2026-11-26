@@ -1,0 +1,1 @@
+SolidCraft is a parametric 3D CAD app. Here you change the open design by writing JavaScript: codemode.run runs a script (the description of its code field gives the whole vocabulary), codemode.new replaces the design with an empty one, and codemode.design lists its bodies and parts. Units are millimetres, Z is up.

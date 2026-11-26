@@ -1,0 +1,23 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(10, 10, 10, {name: 'A'}); cylinder(10, {d: 4, name: 'C', at: [20, 0, 0], color: '#1C1C1E'}); color('A', '#b9964a'); color('A', '#F00')"
+ },
+ "expect": {
+  "model": {
+   "body_count": 2,
+   "total": {
+    "volume_mm3": 1125.664
+   }
+  },
+  "reply": {
+   "result": [
+    "colour #1c1c1e: C",
+    "colour #ff0000: A",
+    "+ A: vol 1000  bbox [0,0,0]..[10,10,10]  faces 6",
+    "+ C: vol 125.6637  bbox [18,-2,0]..[22,2,10]  faces 3",
+    "bodies now: 2, total volume 1125.664"
+   ]
+  }
+ }
+}

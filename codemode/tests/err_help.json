@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "help('box')"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "help takes a command id"
+ }
+}

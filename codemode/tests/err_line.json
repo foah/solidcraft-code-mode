@@ -1,0 +1,10 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "var a = 1;\nvar c = null;\nc.x;"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "line 3: TypeError"
+ }
+}

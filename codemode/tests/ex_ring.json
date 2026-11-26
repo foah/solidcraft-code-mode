@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "// ring: cut a bore, then read the radius of each cylindrical face\ncylinder(8, {d: 40, name: 'Ring'}); cylinder(8, {d: 20, op: 'cut'});\nfaces('Ring').filter(f => f.cylinder).map(f => f.cylinder.r)\n"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 7539.822
+   }
+  }
+ }
+}

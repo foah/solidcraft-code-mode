@@ -1,0 +1,14 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "// case: round the 4 vertical edges (their mid is at half height), open the top, cut a slot in the front wall\nbox(60, 40, 20, {name: 'Case'});\nfillet(edges('Case').filter(e => e.mid[2] === 10), 4);\nhollow(2, {open: 'top'});\nsketch('XZ').slot([30, 10], 20, 6).extrude(2, {op: 'cut'});\n"
+ },
+ "expect": {
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 11274.566
+   }
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "box(10, 10, 10, {name: 'A', color: 'red'}); box(10, 10, 10, {name: 'B', at: [20, 0, 0]}); color(['B'], 'Yellow')"
+ },
+ "expect": {
+  "model": {
+   "body_count": 2,
+   "total": {
+    "volume_mm3": 2000
+   }
+  },
+  "reply": {
+   "result": [
+    "colour #e02020: A",
+    "colour #ffcc00: B",
+    "+ A: vol 1000  bbox [0,0,0]..[10,10,10]  faces 6",
+    "+ B: vol 1000  bbox [20,0,0]..[30,10,10]  faces 6",
+    "bodies now: 2, total volume 2000"
+   ]
+  }
+ }
+}

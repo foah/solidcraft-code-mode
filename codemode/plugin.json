@@ -1,0 +1,213 @@
+{
+ "id": "codemode",
+ "name": "Code Mode",
+ "version": "0.1.0",
+ "min_host_version": "0.50.0",
+ "updates": {
+  "github": "foah/solidcraft-code-mode"
+ },
+ "description": "Build and edit models with short JavaScript scripts in SolidCraft's own words (box, hole, sketch, fillet, part...). Each reply lists what changed.",
+ "capabilities": [
+  "commands@0.2"
+ ],
+ "runtime": {
+  "module": "codemode.wasm",
+  "commands": [
+   "appearance.assign",
+   "body.rename",
+   "component.activate",
+   "component.copy_bodies",
+   "component.create",
+   "component.delete",
+   "component.from_bodies",
+   "component.list",
+   "component.move_bodies",
+   "component.rename",
+   "construct.axis",
+   "construct.axis.two_points",
+   "construct.plane",
+   "construct.plane.at_angle",
+   "construct.plane.offset",
+   "construct.point",
+   "document.inspect",
+   "engine.commands",
+   "engine.describe",
+   "face.delete",
+   "file.new",
+   "frame.member",
+   "inspect.center_of_mass",
+   "inspect.classify_points",
+   "inspect.clearance",
+   "inspect.interference",
+   "inspect.measure",
+   "joint.create",
+   "mesh.convert",
+   "model.body_features",
+   "model.edges",
+   "model.faces",
+   "model.threads",
+   "occurrence.copy",
+   "occurrence.move",
+   "parameters.add",
+   "parameters.change",
+   "parameters.list",
+   "plastic.boss",
+   "plastic.lip",
+   "sheet.convert",
+   "sheet.flange",
+   "sketch.arc.center_point",
+   "sketch.arc.tangent",
+   "sketch.arc.three_point",
+   "sketch.cancel",
+   "sketch.circle.center",
+   "sketch.circle.three_point",
+   "sketch.circle.two_point",
+   "sketch.constraint.coincident",
+   "sketch.constraint.horizontal_vertical",
+   "sketch.construction",
+   "sketch.create",
+   "sketch.delete",
+   "sketch.dimension",
+   "sketch.draw.dimensioned",
+   "sketch.edit",
+   "sketch.ellipse",
+   "sketch.fillet",
+   "sketch.finish",
+   "sketch.inspect",
+   "sketch.line",
+   "sketch.mirror",
+   "sketch.offset",
+   "sketch.pattern.circular",
+   "sketch.pattern.rectangular",
+   "sketch.point",
+   "sketch.polygon.circumscribed",
+   "sketch.polygon.inscribed",
+   "sketch.project",
+   "sketch.rectangle.center",
+   "sketch.rectangle.rounded",
+   "sketch.rectangle.three_point",
+   "sketch.rectangle.two_point",
+   "sketch.slot.center_to_center",
+   "sketch.slot.overall",
+   "sketch.solve",
+   "sketch.spline.fit_point",
+   "sketch.spline3d",
+   "sketch.text",
+   "sketch.trim",
+   "solid.align",
+   "solid.boundary_fill",
+   "solid.bounding_solid",
+   "solid.box",
+   "solid.cell_grid",
+   "solid.chamfer",
+   "solid.coil",
+   "solid.combine",
+   "solid.cone",
+   "solid.cylinder",
+   "solid.draft",
+   "solid.emboss",
+   "solid.extrude",
+   "solid.fillet",
+   "solid.hole",
+   "solid.loft",
+   "solid.mirror",
+   "solid.move",
+   "solid.offset_face",
+   "solid.pattern.circular",
+   "solid.pattern.path",
+   "solid.pattern.rectangular",
+   "solid.pipe",
+   "solid.press_pull",
+   "solid.remove",
+   "solid.replace_face",
+   "solid.revolve",
+   "solid.rib",
+   "solid.scale",
+   "solid.shell",
+   "solid.sphere",
+   "solid.split_body",
+   "solid.split_face",
+   "solid.sweep",
+   "solid.thread",
+   "solid.torus",
+   "solid.web",
+   "surface.extrude",
+   "surface.loft",
+   "surface.thicken",
+   "timeline.delete",
+   "timeline.edit",
+   "timeline.inspect",
+   "timeline.roll_to",
+   "timeline.rollback",
+   "timeline.suppress",
+   "view.pick"
+  ],
+  "permissions": {
+   "command_groups": [
+    "file"
+   ]
+  },
+  "entries": [
+   {
+    "name": "run",
+    "effect": "edit",
+    "job": true,
+    "input_schema": {
+     "type": "object",
+     "x-solidcraft-icon": "icons/codemode.svg",
+     "required": [
+      "code"
+     ],
+     "properties": {
+      "code": {
+       "type": "string",
+       "title": "Script",
+       "description": "JavaScript build script, run in the open design. Units mm, Z up. Do the whole part in one script when you can. The reply ends with what changed: + new body, ~ changed body (volume before -> after, bbox), - removed; check it instead of measuring again. Any error (bad call, failed command) undoes the WHOLE script and names the line: fix it and send all of it again. The last expression's value is printed; so is print(...).\nTo start over in an empty design, call the tool codemode.new first.\nThe vocabulary, as TypeScript declarations (the script itself is plain JavaScript):\n\ntype Vec3 = [number, number, number];   // world point or direction, mm\ntype Vec2 = [number, number];           // sketch point (u, v)\ntype Body = string;                     // a body's name; names, not variables, carry over between runs\n/** 'new' (default) makes a separate body; the others act on the last body made or changed, or on `into`. */\ntype Op = 'new' | 'join' | 'cut' | 'intersect';\ninterface Placed { op?: Op; name?: string /* names the body too */; into?: Body; color?: string /* also on extrude, revolve, loft */ }\ninterface Feature { name: string; body: Body }\n\ndeclare function box(x: number, y: number, z: number, o?: Placed & { at?: Vec3 /* min corner */; center?: Vec3 }): Feature;\ndeclare function cylinder(h: number, o: Placed & ({ d: number } | { r: number }) & { at?: Vec3 /* base centre */; axis?: 'Z' | 'X' | 'Y' | Vec3 }): Feature;\ndeclare function cone(h: number, d1: number, d2?: number /* 0 */, o?: Placed & { at?: Vec3; axis?: 'Z' | 'X' | 'Y' | Vec3 }): Feature;\ndeclare function sphere(o: Placed & ({ d: number } | { r: number }) & { at?: Vec3 }): Feature;\n/** at is ON a face. depth: default through; direction: default into the face. */\ndeclare function hole(at: Vec3, d: number, o?: { depth?: number; direction?: Vec3; name?: string; into?: Body }): Feature;\n\n/** u,v = (x,y) | (x,z) | (y,z); offset along Z | Y | X. */\ndeclare function sketch(plane: 'XY' | 'XZ' | 'YZ', o?: { offset?: number; name?: string }): Sketch;\ninterface Sketch {\n  rect(p0: Vec2, p1: Vec2): Sketch;\n  rect_center(c: Vec2, w: number, h: number): Sketch;\n  circle(c: Vec2, o: { d: number } | { r: number }): Sketch;\n  slot(c: Vec2, length: number /* overall */, width: number, angleDeg?: number): Sketch;\n  polygon(c: Vec2, sides: number, rVertex: number): Sketch;\n  poly(points: Vec2[]): Sketch;   // closed\n  /** +dist along +Z | +Y | +X. A circle inside a rect makes a hole. */\n  extrude(dist: number, o?: { op?: Op; symmetric?: boolean; name?: string; into?: Body }): Feature;\n  /** About a world axis. */\n  revolve(axis: 'X' | 'Y' | 'Z', o?: { angle?: number /* 360 */; op?: Op; name?: string }): Feature;\n}\ndeclare function loft(sections: Sketch[], o?: { op?: Op; name?: string }): Feature;\n\n/** Points on edges: edges(body)[i].mid, or the Edge itself. */\ndeclare function fillet(edges: (Vec3 | Edge)[], r: number): Feature;\ndeclare function chamfer(edges: (Vec3 | Edge)[], d: number): Feature;\n/** open: default 'top'; front = -Y, back = +Y, left = -X, right = +X; null for a closed shell. */\ndeclare function hollow(t: number, o?: { open?: 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right' | null; body?: Body }): Feature;\n/** One point on each open face. */\ndeclare function shell(openFaces: (Vec3 | Face)[], t: number, o?: { body?: Body }): Feature;\ndeclare function combine(target: Body, tools: Body[], o?: { op?: 'cut' | 'join' | 'intersect'; keep?: boolean }): void;\ndeclare function move(bodies: Body[], o: { by?: Vec3; rotate?: ['X' | 'Y' | 'Z', number /* deg */]; copy?: boolean }): void;\ndeclare function remove(bodies: Body[]): void;\ndeclare function rename(body: Body, newName: string): void;\n/** Paint: a name (red, yellow, black, silver, brass...) or '#rrggbb'. */\ndeclare function color(bodies: Body | Body[], c: string): void;\n/** Features made inside fn go in that part. */\ndeclare function part(name: string, fn: () => void): void;\n\n// Reads: world coordinates, mm, 4 decimals. Volumes are exact; lengths and areas that involve curves are approximate (within 1%).\ninterface Measure { volume: number | null /* mm3, null if not a solid */; bbox: [Vec3, Vec3] /* [min, max] */; faces: number /* a count */ }\ndeclare function measure(): Record<Body, Measure>;\ndeclare function measure(body: Body): Measure;\ndeclare function bodies(): Body[];\ninterface Edge { name: string /* 'faceA|faceB' */; mid: Vec3 /* on the edge */; length: number }\ndeclare function edges(body: Body): Edge[];\ninterface Face {\n  name: string;\n  point: Vec3;            // on the face, not its centre\n  area: number;           // mm2\n  normal?: Vec3;          // outward; flat faces only\n  cylinder?: { origin: Vec3 /* any point on the axis */; axis: Vec3; r: number };   // cylindrical faces only\n}\ndeclare function faces(body: Body): Face[];\n\n/** Runs any other SolidCraft command. */\ndeclare function cmd(id: string, params?: object): any;\n/** Prints that command's parameters; help() lists the command ids. */\ndeclare function help(id?: string): void;\ndeclare function print(...values: any[]): void;\n// Math.PI, Math.sin... as usual. Use loops for repeats.\n\nExamples:\n// plate with 4 holes\nbox(60, 40, 8, {name: 'Plate'});\nfor (const [x, y] of [[8, 8], [52, 8], [8, 32], [52, 32]]) hole([x, y, 8], 6);\n// case: round the 4 vertical edges (their mid is at half height), open the top, cut a slot in the front wall\nbox(60, 40, 20, {name: 'Case'});\nfillet(edges('Case').filter(e => e.mid[2] === 10), 4);\nhollow(2, {open: 'top'});\nsketch('XZ').slot([30, 10], 20, 6).extrude(2, {op: 'cut'});\n// ring: cut a bore, then read the radius of each cylindrical face\ncylinder(8, {d: 40, name: 'Ring'}); cylinder(8, {d: 20, op: 'cut'});\nfaces('Ring').filter(f => f.cylinder).map(f => f.cylinder.r)",
+       "default": "box(10, 10, 10)"
+      }
+     }
+    }
+   },
+   {
+    "name": "new",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "x-solidcraft-icon": "icons/codemode.svg",
+     "properties": {
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "description": "Replaces the open design with a new, empty one of this name (default Untitled). Undo brings the old design back."
+      }
+     }
+    }
+   },
+   {
+    "name": "design",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "x-solidcraft-icon": "icons/codemode.svg",
+     "properties": {}
+    }
+   }
+  ],
+  "ribbon_groups": [
+   {
+    "label": "Code Mode",
+    "icon": "icons/codemode.svg",
+    "entries": [
+     "run",
+     "new",
+     "design"
+    ]
+   }
+  ],
+  "limits": {
+   "fuel": 20000000000,
+   "memory_mib": 128,
+   "deadline_ms": 30000
+  }
+ }
+}

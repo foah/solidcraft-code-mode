@@ -1,0 +1,11 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "help()"
+ },
+ "expect": {
+  "model": {
+   "body_count": 0
+  }
+ }
+}

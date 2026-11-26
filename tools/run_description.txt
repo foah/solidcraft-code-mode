@@ -1,0 +1,86 @@
+JavaScript build script, run in the open design. Units mm, Z up. Do the whole part in one script when you can. The reply ends with what changed: + new body, ~ changed body (volume before -> after, bbox), - removed; check it instead of measuring again. Any error (bad call, failed command) undoes the WHOLE script and names the line: fix it and send all of it again. The last expression's value is printed; so is print(...).
+To start over in an empty design, call the tool codemode.new first.
+The vocabulary, as TypeScript declarations (the script itself is plain JavaScript):
+
+type Vec3 = [number, number, number];   // world point or direction, mm
+type Vec2 = [number, number];           // sketch point (u, v)
+type Body = string;                     // a body's name; names, not variables, carry over between runs
+/** 'new' (default) makes a separate body; the others act on the last body made or changed, or on `into`. */
+type Op = 'new' | 'join' | 'cut' | 'intersect';
+interface Placed { op?: Op; name?: string /* names the body too */; into?: Body; color?: string /* also on extrude, revolve, loft */ }
+interface Feature { name: string; body: Body }
+
+declare function box(x: number, y: number, z: number, o?: Placed & { at?: Vec3 /* min corner */; center?: Vec3 }): Feature;
+declare function cylinder(h: number, o: Placed & ({ d: number } | { r: number }) & { at?: Vec3 /* base centre */; axis?: 'Z' | 'X' | 'Y' | Vec3 }): Feature;
+declare function cone(h: number, d1: number, d2?: number /* 0 */, o?: Placed & { at?: Vec3; axis?: 'Z' | 'X' | 'Y' | Vec3 }): Feature;
+declare function sphere(o: Placed & ({ d: number } | { r: number }) & { at?: Vec3 }): Feature;
+/** at is ON a face. depth: default through; direction: default into the face. */
+declare function hole(at: Vec3, d: number, o?: { depth?: number; direction?: Vec3; name?: string; into?: Body }): Feature;
+
+/** u,v = (x,y) | (x,z) | (y,z); offset along Z | Y | X. */
+declare function sketch(plane: 'XY' | 'XZ' | 'YZ', o?: { offset?: number; name?: string }): Sketch;
+interface Sketch {
+  rect(p0: Vec2, p1: Vec2): Sketch;
+  rect_center(c: Vec2, w: number, h: number): Sketch;
+  circle(c: Vec2, o: { d: number } | { r: number }): Sketch;
+  slot(c: Vec2, length: number /* overall */, width: number, angleDeg?: number): Sketch;
+  polygon(c: Vec2, sides: number, rVertex: number): Sketch;
+  poly(points: Vec2[]): Sketch;   // closed
+  /** +dist along +Z | +Y | +X. A circle inside a rect makes a hole. */
+  extrude(dist: number, o?: { op?: Op; symmetric?: boolean; name?: string; into?: Body }): Feature;
+  /** About a world axis. */
+  revolve(axis: 'X' | 'Y' | 'Z', o?: { angle?: number /* 360 */; op?: Op; name?: string }): Feature;
+}
+declare function loft(sections: Sketch[], o?: { op?: Op; name?: string }): Feature;
+
+/** Points on edges: edges(body)[i].mid, or the Edge itself. */
+declare function fillet(edges: (Vec3 | Edge)[], r: number): Feature;
+declare function chamfer(edges: (Vec3 | Edge)[], d: number): Feature;
+/** open: default 'top'; front = -Y, back = +Y, left = -X, right = +X; null for a closed shell. */
+declare function hollow(t: number, o?: { open?: 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right' | null; body?: Body }): Feature;
+/** One point on each open face. */
+declare function shell(openFaces: (Vec3 | Face)[], t: number, o?: { body?: Body }): Feature;
+declare function combine(target: Body, tools: Body[], o?: { op?: 'cut' | 'join' | 'intersect'; keep?: boolean }): void;
+declare function move(bodies: Body[], o: { by?: Vec3; rotate?: ['X' | 'Y' | 'Z', number /* deg */]; copy?: boolean }): void;
+declare function remove(bodies: Body[]): void;
+declare function rename(body: Body, newName: string): void;
+/** Paint: a name (red, yellow, black, silver, brass...) or '#rrggbb'. */
+declare function color(bodies: Body | Body[], c: string): void;
+/** Features made inside fn go in that part. */
+declare function part(name: string, fn: () => void): void;
+
+// Reads: world coordinates, mm, 4 decimals. Volumes are exact; lengths and areas that involve curves are approximate (within 1%).
+interface Measure { volume: number | null /* mm3, null if not a solid */; bbox: [Vec3, Vec3] /* [min, max] */; faces: number /* a count */ }
+declare function measure(): Record<Body, Measure>;
+declare function measure(body: Body): Measure;
+declare function bodies(): Body[];
+interface Edge { name: string /* 'faceA|faceB' */; mid: Vec3 /* on the edge */; length: number }
+declare function edges(body: Body): Edge[];
+interface Face {
+  name: string;
+  point: Vec3;            // on the face, not its centre
+  area: number;           // mm2
+  normal?: Vec3;          // outward; flat faces only
+  cylinder?: { origin: Vec3 /* any point on the axis */; axis: Vec3; r: number };   // cylindrical faces only
+}
+declare function faces(body: Body): Face[];
+
+/** Runs any other SolidCraft command. */
+declare function cmd(id: string, params?: object): any;
+/** Prints that command's parameters; help() lists the command ids. */
+declare function help(id?: string): void;
+declare function print(...values: any[]): void;
+// Math.PI, Math.sin... as usual. Use loops for repeats.
+
+Examples:
+// plate with 4 holes
+box(60, 40, 8, {name: 'Plate'});
+for (const [x, y] of [[8, 8], [52, 8], [8, 32], [52, 32]]) hole([x, y, 8], 6);
+// case: round the 4 vertical edges (their mid is at half height), open the top, cut a slot in the front wall
+box(60, 40, 20, {name: 'Case'});
+fillet(edges('Case').filter(e => e.mid[2] === 10), 4);
+hollow(2, {open: 'top'});
+sketch('XZ').slot([30, 10], 20, 6).extrude(2, {op: 'cut'});
+// ring: cut a bore, then read the radius of each cylindrical face
+cylinder(8, {d: 40, name: 'Ring'}); cylinder(8, {d: 20, op: 'cut'});
+faces('Ring').filter(f => f.cylinder).map(f => f.cylinder.r)

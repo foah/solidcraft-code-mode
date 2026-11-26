@@ -1,0 +1,11 @@
+{
+ "entry": "run",
+ "params": {
+  "code": "help('solid.remove')"
+ },
+ "expect": {
+  "model": {
+   "body_count": 0
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sc": {
+      "command": "C:\\Program Files\\SolidCraft\\solidcraft-cli.exe",
+      "args": ["mcp", "--headless", "--allow-path", "C:\\path\\to\\your\\models"]
+    }
+  }
+}

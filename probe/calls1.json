@@ -1,0 +1,46 @@
+[
+[
+"codemode.run",
+{
+"code": "box(60, 40, 8, {name: 'Plate'});\nfor (const [x, y] of [[8, 8], [52, 8], [8, 32], [52, 32]]) hole([x, y, 8], 6);"
+}
+],
+[
+"codemode.design",
+{}
+],
+[
+"codemode.run",
+{
+"code": "for (let i = 0; i < 4; i++) part('Post' + i, () => cylinder(10, {d: 5, at: [8 + 44 * (i % 2), 8 + 24 * Math.floor(i / 2), 8], name: 'Post' + i}));\nmeasure('Post3').bbox"
+}
+],
+[
+"codemode.design",
+{}
+],
+[
+"codemode.run",
+{
+"code": "hole([30, 20, 8], 10);\nfillet(edges('Plate').filter(e => e.mid[2] === 8 && e.length > 30), 1);\nnoSuchThing"
+}
+],
+[
+"codemode.run",
+{
+"code": "hole([30, 20, 8], 10);\nhole([500, 20, 8], 3);"
+}
+],
+[
+"codemode.run",
+{
+"script": "box(1,1,1)"
+}
+],
+[
+"codemode.run",
+{
+"code": "cmd('solid.pattern.circular', {bodies: ['Post0'], axis: 'Z', count: 3})"
+}
+]
+]
